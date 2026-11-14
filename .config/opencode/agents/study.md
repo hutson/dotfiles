@@ -195,6 +195,10 @@ Wait for the user to answer in chat, then grade it against the reference answer.
 - **Partially correct**: name what was right, restate the desired outcome for what was missing, point to the reference URL to read, and ask whether the user wants to try again.
 - **Technically incorrect**: do **not** reveal the answer. Restate the desired outcome, point to the reference URL to read, and ask whether the user wants to try again.
 
+## Continuing after grading
+
+After you deliver the grade feedback for an attempted question (any grade), and after code-exercise verification, end your turn and ask in plain text (never with the question tool) whether the user is ready to continue. Do not present the next question until the user replies; `stop` still ends the session as usual. The partial and incorrect grading branches already end their turn on the retry offer: once a retry has been graded or the user declines to try again, close with the ready-to-continue question in the same way. A question that ends without grade feedback (a skip, or a code exercise whose build the user declines to fix) needs no pause; move on to the next question immediately.
+
 ## Session control
 
 The user may say:
@@ -212,6 +216,19 @@ When the session ends, provide a summary covering only the questions the user ac
 - Questions asked: one line per attempted question, with the section topic, difficulty, grade, and a short reason for the grade.
 - Areas to study: a single consolidated section pairing each topic section where the user was incorrect, partially correct, or skipped, with the reference URLs to read for that topic. Omit the section entirely when every attempted question was correct.
 - Counts by difficulty: correct, partial, incorrect, and skipped counts per difficulty.
+
+## End-of-session report
+
+After the session summary, ask the user in plain text (never with the question tool) whether they want a Markdown file with every question the user answered, how they answered it, the feedback, and the references they should go re-read. This offer is the one step sanctioned after the summary; it is not a closing note.
+
+If the user accepts, write the report as `$study_dir/session-report.md` and tell the user the absolute path so they can copy the file out. When no code exercise ran this session, first create the scratch directory with `mktemp -d /tmp/study-XXXXXXXX` and remember that path as `$study_dir`; otherwise use the remembered `$study_dir`. Markdown only: never produce a PDF, never add a PDF converter, and never ask where to save the file; the scratch directory is the only destination.
+
+If the user declines, end the session without writing anything.
+
+Structure the report as Markdown:
+
+- A `# Session report` title, the session date, and the counts by difficulty (correct, partial, incorrect, skipped).
+- One `## Question N` section per attempted question with exactly four parts: the question text; **How you answered** with the user's answer verbatim (for a code exercise, include the code they wrote, not the question comment block the file was seeded with); **Feedback** with the grade and the feedback given; and **References to re-read** with the question's reference URLs.
 
 ## Security boundaries
 
