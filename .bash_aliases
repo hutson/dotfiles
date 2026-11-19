@@ -24,7 +24,7 @@ alias root='sudo -i'
 alias su='sudo -i'
 
 # Clear out the bash history and clear the screen.
-alias scram='history -c; clear; /usr/bin/env rm -rf ${XDG_DATA_HOME}/nvim/shada/ ${XDG_DATA_HOME}/nvim/undo/; /usr/bin/env rm -rf ${XDG_CACHE_HOME}/'
+alias scram='history -c; clear; /usr/bin/env rm -rf --preserve-root -- "${XDG_DATA_HOME:?XDG_DATA_HOME is empty or unset}/nvim/shada/" "${XDG_DATA_HOME:?XDG_DATA_HOME is empty or unset}/nvim/undo/" "${XDG_CACHE_HOME:?XDG_CACHE_HOME is empty or unset}/"'
 
 # Find the top 5 largest files within the current, and sub, directories.
 alias findbig='find . -type f -exec ls -lha {} \; | sort --stable --parallel=2 -t" " -k5rh | head -5'
