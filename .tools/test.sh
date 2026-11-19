@@ -42,7 +42,14 @@ echo
 
 echo "==================== BATS =========================="
 echo "Running bats for dynamic tests of the shell scripts..."
-bats tests/
+if ! bats_output="$(bats --formatter tap tests/ 2>&1)"; then
+	echo "✗ 'bats' reported failures:"
+	# Show only failures by dropping each passing test's 'ok' line; the TAP formatter is forced because the
+	# filter relies on TAP's stable 'ok <n> <name>' line format, and success is already reported by the '✓' line below.
+	# Absorb any non-zero 'grep' exit status (such as printing no lines) because this branch exits 1 regardless.
+	grep --invert-match '^ok ' <<<"${bats_output}" || true
+	exit 1
+fi
 echo "✓ 'bats' passed"
 echo
 
