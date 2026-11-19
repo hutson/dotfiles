@@ -13,6 +13,8 @@ updateEnvironment() {
 		echo "OS not supported in updateEnvironment()" >&2
 	fi
 
+	# `brew update` is the deliberate update point now that `HOMEBREW_NO_AUTO_UPDATE` pins brew between runs; `brew bundle` then installs from the refreshed formula state.
+	brew update
 	brew bundle --file "${XDG_CONFIG_HOME}/Brewfile"
 
 	nvim --headless -c "lua vim.pack.update(nil, { force = true, target = 'lockfile' })" -c "qa!"
@@ -77,29 +79,20 @@ setupHomeBrew() {
 	# Create the Homebrew prefix directory; required before tar extraction.
 	mkdir -p "${HOMEBREW_PREFIX}/Homebrew"
 
-	# Download a tarball of the `master` branch rather than cloning, because
-	# git is not yet available (installed later via Brew).
-	curl -L https://github.com/Homebrew/brew/archive/main.tar.gz -o "/tmp/homebrew.tar.gz"
-
-	tar -xf "/tmp/homebrew.tar.gz" -C "${HOMEBREW_PREFIX}/Homebrew/" --strip-components=1
+	homebrew_tarball="$(mktemp)"
+	curl --fail --silent --show-error --location "https://github.com/Homebrew/brew/archive/c3286d37c37f71b186a7e6647092bf2b56d1d690.tar.gz" -o "${homebrew_tarball}" &&
+		echo "30900539f7be66641640bbbdcdd124d69da044159c0f7f999db3fb596df5f21d  ${homebrew_tarball}" | sha256sum --check --strict &&
+		tar -xf "${homebrew_tarball}" -C "${HOMEBREW_PREFIX}/Homebrew/" --strip-components=1
+	homebrew_status=${?}
+	rm -f "${homebrew_tarball}"
+	if [ "${homebrew_status}" -ne 0 ]; then
+		echo "ERROR: Homebrew download failed or did not match its pinned digest; nothing was installed." >&2
+		return 1
+	fi
 
 	# Symlink the dedicated brew binary into the Homebrew binary directory.
 	mkdir -p "${HOMEBREW_PREFIX}/bin/"
 	ln -s "${HOMEBREW_PREFIX}/Homebrew/bin/brew" "${HOMEBREW_PREFIX}/bin/"
-
-	rm -f "/tmp/homebrew.tar.gz"
-}
-
-#! Update lock state.
-# Update all lockfiles and other hard-coded versions used to install and manage third-party software referenced by this dotfile project.
-updateLockState() {
-	printf "\n> Updating lockfiles and hard-coded versions.\n"
-
-	nvim --headless -c "lua vim.pack.update(nil, { force = true })" -c "qa!"
-
-	# TODO: Extend to include lockfiles for fnm (Node.js version), Brew (Brewfile.lock), and pinned AppImage hashes.
-
-	# TODO: Display a diff of changed lockfiles and prompt the user to confirm before committing.
 }
 
 #! Compress a file or folder into an archive.

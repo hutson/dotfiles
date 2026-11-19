@@ -43,4 +43,8 @@ source ~/.bash_functions
 
 setupHomeBrew
 
+# Keep `brew` at the version pinned by `setupHomeBrew()`. `brew` otherwise self-updates to the latest release on every invocation.
+# TODO: Enable once we can consistently upgrade to the latest via code changes.
+# export HOMEBREW_NO_AUTO_UPDATE=1
+
 brew bundle
