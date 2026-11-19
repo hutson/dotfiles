@@ -11,7 +11,6 @@ const pollIntervalMs = 2_000;
 const eventRefreshThrottleMs = 500;
 const defaultRoundCap = 4;
 const labelFieldWidth = 15;
-const ruleWidth = 33;
 // Documented shapes for the agent-written strings the widget reads: vocabulary ids
 // are lowercase with hyphens; slugs and goal-file names carry underscores too
 // (`goal-file.md`: `^[A-Za-z0-9_-]+$`); session ids are `ses_` plus alphanumeric.
@@ -1032,10 +1031,10 @@ function gateMarkText(
 	return "";
 }
 
-function ambiguityLines(slugs: string[]): DiagramLine[] {
+function ambiguityLines(): DiagramLine[] {
 	return [
-		{ text: `loops: ${slugs.join(", ")}`, kind: "muted" },
-		{ text: "─".repeat(ruleWidth), kind: "muted" },
+		{ text: "Loop Progress", kind: "fail" },
+		{ text: "", kind: "muted" },
 		{ text: "no unique newest Updated:", kind: "faint" },
 		{ text: "pick one: /resume <slug>", kind: "faint" },
 	];
@@ -1046,8 +1045,8 @@ function ambiguityLines(slugs: string[]): DiagramLine[] {
 // the failure the old silent hide produced, so it gets named instead.
 function warningLines(): DiagramLine[] {
 	return [
-		{ text: "loop: no goal file", kind: "fail" },
-		{ text: "─".repeat(ruleWidth), kind: "muted" },
+		{ text: "Loop Progress", kind: "fail" },
+		{ text: "", kind: "muted" },
 		{ text: "no goal file links this loop", kind: "faint" },
 		{ text: "via `- Session:`; the supervisor", kind: "faint" },
 		{ text: "writes it at creation and on", kind: "faint" },
@@ -1064,7 +1063,7 @@ function buildDiagramLines(
 	usage: Map<string, StageUsage> | undefined,
 ): DiagramLine[] {
 	if (snapshot.ambiguity) {
-		return ambiguityLines(snapshot.ambiguity);
+		return ambiguityLines();
 	}
 	const currentPhase = snapshot.stateId
 		? loopNodes.find((node) => node.stateId === snapshot.stateId)?.phase
@@ -1088,7 +1087,7 @@ function buildDiagramLines(
 	}
 
 	const lines: DiagramLine[] = [];
-	lines.push({ text: `loop: ${snapshot.slug}`, kind: "muted" });
+	lines.push({ text: "Loop Progress", kind: "muted" });
 	if (snapshot.stateId === undefined) {
 		// A value outside the vocabulary is shown as parsed (`<invalid>` if its
 		// text is outside the documented shape), and a missing one as
@@ -1099,7 +1098,7 @@ function buildDiagramLines(
 			kind: snapshot.rawState ? "fail" : "muted",
 		});
 	}
-	lines.push({ text: "─".repeat(ruleWidth), kind: "muted" });
+	lines.push({ text: "", kind: "muted" });
 
 	const phases: number[] = [];
 	for (const node of loopNodes) {
@@ -1194,29 +1193,6 @@ function buildDiagramLines(
 			});
 		}
 	}
-
-	lines.push({ text: " ", kind: "faint" });
-	lines.push({ text: "  ▶ current node", kind: "current" });
-	lines.push({ text: "  ✓ done", kind: "done" });
-	lines.push({ text: "  ● running (●x2 = two at once)", kind: "badge" });
-	lines.push({ text: "  PASS gate passed", kind: "pass" });
-	lines.push({ text: "  ↺n gate failed, back to node n", kind: "fail" });
-	lines.push({ text: " ", kind: "faint" });
-	lines.push({ text: "  time = active agent work in", kind: "faint" });
-	lines.push({ text: "  a stage; question waits and", kind: "faint" });
-	lines.push({ text: "  pauses are excluded.", kind: "faint" });
-	lines.push({ text: " ", kind: "faint" });
-	lines.push({ text: "  round = one full qa → security", kind: "faint" });
-	lines.push({ text: "  → documentation pass; the grade", kind: "faint" });
-	lines.push({
-		text: `  loop stops after ${snapshot.roundCap}.`,
-		kind: "faint",
-	});
-	lines.push({ text: " ", kind: "faint" });
-	lines.push({ text: "  test-design (5) also re-runs", kind: "faint" });
-	lines.push({ text: "  mid-loop only when a test-change", kind: "faint" });
-	lines.push({ text: "  tripwire fires or a worker", kind: "faint" });
-	lines.push({ text: "  reports a bad test.", kind: "faint" });
 	return lines;
 }
 
