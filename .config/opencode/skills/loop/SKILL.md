@@ -87,6 +87,7 @@ Stop and report to the human when ANY holds:
 
 - the grade loop reaches its round cap (default 4),
 - no measurable progress in 2 consecutive rounds (circuit breaker: same failures, same files),
+- the deliverable's acceptance evidence is green but only the loop's own scratch-harness machinery is still red after one fix round (report "deliverable verified, harness residual recorded" and let the human decide: accept-and-exit, or fund one more fix round),
 - the human's budget or time is exhausted.
 
 A round cap is a safety mechanism, not a target. Never run unbounded. Raising the recorded round cap is a human decision, never a supervisor one. Every exit path, including these stop reports, runs the exit retrospective in `references/improvement.md` before reporting: a failed loop's friction data is the most valuable the loop produces.
