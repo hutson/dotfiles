@@ -1,16 +1,7 @@
 ---
-agent: plan
-description: Expand a high-level plan into a detailed implementation plan document for handoff to another agent.
-subagent: false
+name: Planning
+description: Planning document conventions when creating a detailed plan document for later implementation. Load when asked to generate a plan from a conversation.
 ---
-
-Expand the high-level plan below into a detailed implementation plan document that another agent can execute without access to this conversation.
-
-High-level plan:
-
-$ARGUMENTS
-
-If the high-level plan above is empty, use the plan discussed in this conversation. If there is none, ask me for it before writing anything.
 
 Structure the document with these sections in order:
 
