@@ -43,6 +43,7 @@ if authcheck(u) {
 
 - Testing falls into one of two categories: static analysis (linters and analyzers) and dynamic tests that execute project code.
 - Never invent custom test tooling, lint tooling, or coverage metrics. If the project's standard test entry point does not offer a way to exercise the required testing, suggest several standard tooling options to the user to pick from.
+- Before you run a project's test entry point, read the project's `readme.md` first; it tells you the command that runs the tests. If the session is not inside a Dev Container, do not run that command on the host. Run it inside one instead: probe with `[ -f /.dockerenv ] || [ -f /run/.containerenv ]` (the container marker files; if neither exists, you are on the host), then wrap the readme's command with `devsy ci` (here, `devsy ci . -- bash .tools/test.sh`) after loading the `devsy` skill. Run the bare command only from inside a Dev Container. If the readme gives no runner, or a runner other than `devsy ci`, ask the user how to run the tests before running anything.
 
 Static analysis:
 
