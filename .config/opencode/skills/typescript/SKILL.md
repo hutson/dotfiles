@@ -1,6 +1,6 @@
 ---
 name: TypeScript
-description: TypeScript and JavaScript tool selection and verification: Biome for formatting and linting, config policy, and the check gate. Load when working in a TypeScript or JavaScript project.
+description: TypeScript and JavaScript language best practices, security pitfalls, testing patterns, and verification. Load when working with TypeScript or JavaScript code.
 ---
 
 ## Conventions

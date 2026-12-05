@@ -1,6 +1,6 @@
 ---
 name: Go
-description: Go language best practices, security pitfalls, testing patterns, and verification. Load when working in a Go project.
+description: Go language best practices, security pitfalls, testing patterns, and verification. Load when working with Go code.
 ---
 
 ## Conventions
