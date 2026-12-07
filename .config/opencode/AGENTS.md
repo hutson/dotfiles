@@ -9,7 +9,6 @@ When rules conflict, apply them in this order:
 
 ## General Rules
 
-- Make the smallest number of changes to complete the task.
 - Break down complex solutions into individual steps.
 - When improving code, make the best choice directly. Only present alternatives when the trade-offs involve subjective preferences the user should decide (e.g., performance vs. readability, library A vs. library B).
 - When encountering ambiguity, or when instructions are in conflict with one another, ask the user to clarify.
@@ -19,6 +18,7 @@ When rules conflict, apply them in this order:
 - Delegate code exploration that spans multiple files or covers an unfamiliar area of the codebase to the `explore` sub-agent; it returns a summary, which keeps your context small. Handle single reads, greps, and targeted lookups yourself, since dispatching a sub-agent costs a round trip. Never delegate grading, review, or verification of your own work to a sub-agent: a sub-agent's opinion is neither a deterministic check nor a fresh grader's verdict.
 - Prefer tool settings in configuration files over command-line flags.
 - Identify the languages, tools, and frameworks the work touches, and load the matching skill (for example `go`, `bash`, `ansible`, `devcontainer`, `docs`) before acting. Read only the reference section relevant to your role. If no skill exists for a stack in use, follow general best practices and note that a skill should be created for it.
+- If you need to review code from a repository that is hosted online, and the hosting provider offers a download option (zip, tar, etc.), use that option to pull down and extract the contents to a temporary directory. Do not use webfetch in that situation. If no download option is available, propose options to the user to choose from.
 
 ## Code Style Rules
 
@@ -94,18 +94,6 @@ brew cleanup --scrub --prune=all
 # this optimizes for reducing disk space usage, which is a bigger constraint in
 # the containerized environments where we use Homebrew.
 brew cleanup --scrub --prune=all
-```
-
-- Do not use em dashes in your writing.
-
-```
-this — or that - thing
-```
-
-- Prefer surrounding text using paranthesis.
-
-```
-this (or that) thing
 ```
 
 ## Security Rules
