@@ -10,28 +10,19 @@ PS4='[DEBUGLEVEL:${SHLVL} SUBSHELL:${BASH_SUBSHELL} LINE:${LINENO} DIFF:$(us=$((
 # tooling pre-installed by the Dev Container environment responsible for building and testing
 # the given project.
 
+# Export the Homebrew and Go environment here rather than sourcing '.profile': DevSy runs this
+# script through a non-login, non-interactive 'su' that never sources '.profile', and sourcing it
+# would abort under 'nounset' (its '${SSH_CLIENT}' has no default). The values mirror '.profile',
+# minus display-only, host-specific, and XDG variables that installation does not need.
+export HOMEBREW_PREFIX="${HOME}/.local"
+export HOMEBREW_CELLAR="${HOMEBREW_PREFIX}/Cellar"
+export HOMEBREW_REPOSITORY="${HOMEBREW_PREFIX}/Homebrew"
+export GOPATH="${HOMEBREW_PREFIX}/share/go"
+export PATH="${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin:${GOPATH}/bin:${PATH}"
+
 if [ -z "${XDG_CONFIG_HOME:-}" ]; then
 	export XDG_CONFIG_HOME="${HOME}/.config"
 fi
-
-# The Devsy in-memory secret mount only exists inside a Devsy workspace, where the
-# 'workspaceUp' alias provisions it via `--secret OPENCODE_KEY,type=mount,target=opencode.key`.
-# OpenCode substitutes `{file:...}` references only in config files, never in auth.json, so the
-# key is referenced from a workspace-only config file that merges over the dotfiles-managed
-# `opencode.jsonc`. The key is never written to disk in plaintext, keeping it out of workspace
-# snapshots.
-mkdir -p "${XDG_CONFIG_HOME}/opencode"
-cat <<-'EOF' >"${XDG_CONFIG_HOME}/opencode/opencode.json"
-	{
-	  "provider": {
-	    "opencode-go": {
-	      "options": {
-	        "apiKey": "{file:/run/secrets/opencode.key}"
-	      }
-	    }
-	  }
-	}
-EOF
 
 bash deploy.sh
 
@@ -48,3 +39,9 @@ setupHomeBrew
 # export HOMEBREW_NO_AUTO_UPDATE=1
 
 brew bundle
+
+# Plugin sync is a nice-to-have; a failure (network, a tool's go install, an
+# init.lua error) must not trip errexit and take the OpenCode install down with it.
+if ! nvim --headless -c "lua vim.pack.update(nil, { force = true, target = 'lockfile' })" -c "qa!"; then
+	echo "WARNING: neovim plugin sync failed; continuing without it." >&2
+fi

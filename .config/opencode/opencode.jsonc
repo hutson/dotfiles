@@ -267,6 +267,20 @@
 			{ "action": "permission", "resource": "shell:gh auth *", "effect": "deny" }
 		]
 	},
+	// This API key is exposed through a Devsy in-memory secret mount (/run/secrets/opencode.key) that
+	// exists only inside a Devsy workspace, provisioned by the 'workspaceUp' alias via
+	// '--secret OPENCODE_KEY,type=mount,target=opencode.key'. OpenCode substitutes '{file:...}' only
+	// in config files, never in auth.json, so the key is referenced here and never written to disk in
+	// plaintext, keeping it out of workspace snapshots. On the host the mount is absent, so '{file:}'
+	// substitutes an empty string, the empty key is stripped at model resolution, and the stored
+	// credential in the auth configuration file is used instead.
+	"providers": {
+		"opencode-go": {
+			"settings": {
+				"apiKey": "{file:/run/secrets/opencode.key}"
+			}
+		}
+	},
 	"formatter": true,
 	"model": "opencode-go/mimo-v2.6-flash",
 	"update": "disable"
