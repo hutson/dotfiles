@@ -19,6 +19,9 @@ brew "anomalyco/tap/opencode-v2", trusted: true
 # Install Git version control.
 brew "git"
 
+# Install GnuPG so gpgconf is available for Git commit signing and SSH operations.
+brew "gnupg"
+
 # Install command-line text editor.
 brew "neovim"
 brew "ripgrep"
