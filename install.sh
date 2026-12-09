@@ -10,15 +10,9 @@ PS4='[DEBUGLEVEL:${SHLVL} SUBSHELL:${BASH_SUBSHELL} LINE:${LINENO} DIFF:$(us=$((
 # tooling pre-installed by the Dev Container environment responsible for building and testing
 # the given project.
 
-# Export the Homebrew and Go environment here rather than sourcing '.profile': DevSy runs this
-# script through a non-login, non-interactive 'su' that never sources '.profile', and sourcing it
-# would abort under 'nounset' (its '${SSH_CLIENT}' has no default). The values mirror '.profile',
-# minus display-only, host-specific, and XDG variables that installation does not need.
-export HOMEBREW_PREFIX="${HOME}/.local"
-export HOMEBREW_CELLAR="${HOMEBREW_PREFIX}/Cellar"
-export HOMEBREW_REPOSITORY="${HOMEBREW_PREFIX}/Homebrew"
-export GOPATH="${HOMEBREW_PREFIX}/share/go"
-export PATH="${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin:${GOPATH}/bin:${PATH}"
+# DevSy runs this script through a non-login, non-interactive 'su' that never sources '.profile'., and sourcing '.profile' would abort
+# shellcheck source=/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/.paths"
 
 if [ -z "${XDG_CONFIG_HOME:-}" ]; then
 	export XDG_CONFIG_HOME="${HOME}/.config"

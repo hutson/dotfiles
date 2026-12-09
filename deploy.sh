@@ -8,6 +8,8 @@ PS4='[DEBUGLEVEL:${SHLVL} SUBSHELL:${BASH_SUBSHELL} LINE:${LINENO} DIFF:$(us=$((
 # all aliases, tools, and configuration, that the user may need while working.
 
 script_dir="$(cd "$(dirname "${0}")" && pwd)"
+# shellcheck source=/dev/null
+source "${script_dir}/.paths"
 if [ "$(pwd)" != "$script_dir" ]; then
 	echo "ERROR: This script must be run from its own directory." >&2
 	echo "Expected: $script_dir" >&2

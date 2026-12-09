@@ -1,0 +1,5 @@
+export HOMEBREW_PREFIX="${HOME}/.local"
+export HOMEBREW_CELLAR="${HOMEBREW_PREFIX}/Cellar"
+export HOMEBREW_REPOSITORY="${HOMEBREW_PREFIX}/Homebrew"
+export GOPATH="${HOMEBREW_PREFIX}/share/go"
+export PATH="${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin:${GOPATH}/bin:${PATH}"

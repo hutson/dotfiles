@@ -8,17 +8,12 @@
 #====================================================
 
 # Set the path to our prefix directory containing our local build, and development, environment as setup by Linuxbrew.
-export HOMEBREW_PREFIX="${HOME}/.local"
-export HOMEBREW_CELLAR="${HOMEBREW_PREFIX}/Cellar"
-export HOMEBREW_REPOSITORY="${HOMEBREW_PREFIX}/Homebrew"
+# Source the shared Homebrew/Go environment that deploy.sh and install.sh also use.
+# shellcheck source=/dev/null
+source "$(dirname "${BASH_SOURCE[0]}")/.paths"
 
-# Keep `brew` at the version pinned by `setupHomeBrew()`. `brew` otherwise self-updates to the latest release on every invocation.
-# TODO: Enable once we can consistently upgrade to the latest via code changes.
-# export HOMEBREW_NO_AUTO_UPDATE=1
-
-# Add our local binary directories to our PATH. This will allow us to utilize locally installed binaries when available. Furthermore, because we prepend our local binary directory to our PATH our local binaries will be used in favor of globally-installed system binaries.
-# Adding `/opt/python/libexec/` to path so that `python` and `pip` point to Python 3, and pip 3, respectively, instead of Python 2.
-export PATH="${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin:${HOMEBREW_PREFIX}/opt/python/libexec/bin:${PATH}"
+# Prepend our local Python `libexec` directory to our PATH so that `python` and `pip` point to Python 3, and pip 3, respectively, instead of Python 2. Because we prepend to our PATH, our local binaries are used in favor of globally-installed system binaries.
+export PATH="${HOMEBREW_PREFIX}/opt/python/libexec/bin:${PATH}"
 
 # Add our local info page directory to our MANPATH. This will allow the `man` utility to load manual pages from our local manual directory. Furthermore, because we prepend our local manual directory to our MANPATH, our local manual pages will be used in favor of globally installed manual pages.
 export MANPATH="${HOMEBREW_PREFIX}/share/man:${MANPATH:-}"
@@ -28,10 +23,6 @@ export INFOPATH="${HOMEBREW_PREFIX}/share/info:${INFOPATH:-}"
 
 # Inform `pkg-config` of additional pkgconfig metadata available from our brew installation.
 export PKG_CONFIG_PATH="/var/home/hutson/.local/opt/bash/lib/pkgconfig:/var/home/hutson/.local/opt/bash-completion@2/share/pkgconfig:${PKG_CONFIG_PATH:-}"
-
-# Specify the directory where Go should store its packages, binaries, and source files.
-export GOPATH="${HOMEBREW_PREFIX}/share/go"
-export PATH="${GOPATH}/bin:${PATH}"
 
 # Set the default console editor.
 export EDITOR=nvim
