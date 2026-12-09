@@ -65,7 +65,7 @@ alias agent='opencode run'
 # The `--secret` flag mounts the Devsy-managed OpenCode API key into the workspace as an in-memory file, which `opencode.jsonc` references via `{file:...}`, keeping the plaintext key off the container filesystem.
 # The `--dotfiles` flag installs from this repository at a pinned reference and must be updated on upstream code changes.
 # Debug a failed setup: re-run `workspaceUp` with `--log-level=debug`, then inspect `devsy workspace logs dotfiles --source setup --run latest`.
-alias workspaceUp='devsy workspace build . --verbose && devsy workspace up . --verbose --dotfiles https://codeberg.org/hutson/dotfiles.git@sha256:032256ae9e16142cec4a85978663ad70c1b6a17e --secret OPENCODE_KEY,type=mount,target=opencode.key'
+alias workspaceUp='devsy workspace build . --verbose && devsy workspace up . --verbose --dotfiles https://codeberg.org/hutson/dotfiles.git@sha256:acac771ce9fe5365a08cb5a300231b3d2a09ae65 --secret OPENCODE_KEY,type=mount,target=opencode.key'
 
 # Shutdown and delete the Dev Container workspace for the current working directory.
 alias workspaceDown='devsy workspace stop . --verbose && devsy workspace delete . --verbose'
