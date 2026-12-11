@@ -19,8 +19,10 @@ brew "anomalyco/tap/opencode-v2", trusted: true
 # Install Git version control.
 brew "git"
 
-# Install GnuPG so gpgconf is available for Git commit signing and SSH operations.
-brew "gnupg"
+# GnuPG (gnupg2) comes from the distribution so gpgconf is available for Git commit signing and
+# SSH operations. Not from Homebrew: the brew build's scdaemon drives the smart card directly over
+# usbfs and loses the device whenever pcscd runs (for example as a dependency of OpenSC), while the
+# distro scdaemon is backed by pcsc-lite and shares the card through pcscd.
 
 # Install command-line text editor.
 brew "neovim"
