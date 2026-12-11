@@ -5,10 +5,8 @@ readonly _trace_start_time_us=${EPOCHREALTIME//./}
 PS4='[DEBUGLEVEL:${SHLVL} SUBSHELL:${BASH_SUBSHELL} LINE:${LINENO} DIFF:$(us=$(( ${EPOCHREALTIME//./} - _trace_start_time_us )); ms=$(( us / 1000 )); printf "%d.%03d" $((ms / 1000)) $((ms % 1000)) )s SOURCE:${BASH_SOURCE}] '
 
 # This file exists to install a minimum shell environment within a Dev Container environment.
-# The user environment should only contain those aliases, tools, and configuration, needed to
-# simplify the user's experience. No tools should be installed that might conflict with the
-# tooling pre-installed by the Dev Container environment responsible for building and testing
-# the given project.
+# It deploys the dotfiles and installs only the OpenCode harness: the Dev Container image ships
+# no compiler, so tools that build from source cannot install here.
 
 # DevSy runs this script through a non-login, non-interactive 'su' that never sources '.profile'., and sourcing '.profile' would abort
 # shellcheck source=/dev/null
@@ -20,22 +18,31 @@ fi
 
 bash deploy.sh
 
-# '~/.bash_functions' is a symlink deployed into the home directory by 'deploy.sh', so its
-# location is not resolvable from the repository; the source file is still covered by
-# '.tools/test.sh' on its own.
-# shellcheck source=/dev/null
-source ~/.bash_functions
+readonly OPENCODE_VERSION="2.4.6"
+# dynamically against the musl loader, which neither this image nor the host provides.
+readonly OPENCODE_ARCHIVE_URL="https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/opencode-linux-x64.tar.gz"
+readonly OPENCODE_ARCHIVE_SHA256="fea03236fe825c9fcdebe879dc227d88031580656769fb38742ccdd7cce90fa9"
 
-setupHomeBrew
-
-# Keep `brew` at the version pinned by `setupHomeBrew()`. `brew` otherwise self-updates to the latest release on every invocation.
-# TODO: Enable once we can consistently upgrade to the latest via code changes.
-# export HOMEBREW_NO_AUTO_UPDATE=1
-
-brew bundle
-
-# Plugin sync is a nice-to-have; a failure (network, a tool's go install, an
-# init.lua error) must not trip errexit and take the OpenCode install down with it.
-if ! nvim --headless -c "lua vim.pack.update(nil, { force = true, target = 'lockfile' })" -c "qa!"; then
-	echo "WARNING: neovim plugin sync failed; continuing without it." >&2
+# Skip the download when the pinned version is already present, so re-running this script
+# (Devsy runs it on every workspace up) stays fast and offline-friendly.
+if [ -x "${HOME}/.local/bin/opencode" ] &&
+	[ "$("${HOME}/.local/bin/opencode" --version 2>/dev/null)" = "opencode v${OPENCODE_VERSION}" ]; then
+	echo "> OpenCode ${OPENCODE_VERSION} already installed; skipping download."
+else
+	opencode_archive="$(mktemp)"
+	opencode_extract_dir="$(mktemp -d)"
+	if ! {
+		curl --fail --silent --show-error --location "${OPENCODE_ARCHIVE_URL}" -o "${opencode_archive}" &&
+			echo "${OPENCODE_ARCHIVE_SHA256}  ${opencode_archive}" | sha256sum --check --strict &&
+			tar -xzf "${opencode_archive}" -C "${opencode_extract_dir}"
+	}; then
+		echo "ERROR: OpenCode download failed or did not match its pinned digest; nothing was installed." >&2
+		rm -f "${opencode_archive}"
+		rm -rf "${opencode_extract_dir}"
+		exit 1
+	fi
+	rm -f "${opencode_archive}"
+	mkdir -p "${HOME}/.local/bin"
+	install -m 755 "${opencode_extract_dir}/opencode" "${HOME}/.local/bin/opencode"
+	rm -rf "${opencode_extract_dir}"
 fi

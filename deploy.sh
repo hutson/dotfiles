@@ -29,6 +29,10 @@ if [ -z "${XDG_CONFIG_HOME:-}" ]; then
 	export XDG_CONFIG_HOME="${HOME}/.config"
 fi
 
+# Create the configuration directory before the first symlink targets it: `ln` does not
+# create parent directories, and a fresh Dev Container home has no `.config` directory.
+mkdir -p "${XDG_CONFIG_HOME}"
+
 echo "> Symlinking files into the user's home directory (${HOME})."
 find . -maxdepth 1 -type f -name '.*' ! -name '.gitignore' -exec ln -s -f "$(pwd)/{}" "${HOME}/{}" \;
 ln -s -f "$(pwd)/Brewfile" "${XDG_CONFIG_HOME}/Brewfile"
