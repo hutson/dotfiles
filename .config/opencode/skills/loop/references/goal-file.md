@@ -23,6 +23,12 @@ Plan-mode guard).
       when the file's name does not match the session's working directory (a loop started at an
       umbrella directory spanning sibling repositories); a value outside `^ses_[A-Za-z0-9]+$`
       links nothing, and the plugin then shows its "no goal file" warning instead of guessing>
+    - Worktree: <absolute path of this loop's git worktree, recorded at initialization from
+      `worktree_create`'s returned directory (or the current working directory when the human
+      already started the session inside a worktree) before the session moves into it; `/resume`
+      re-enters exactly this path and never mints a new worktree; the loop never removes the
+      worktree, because only the human can `git add` and `git commit` in it first; a goal file
+      without this field predates worktree support and `/resume` asks the human where to run>
     - Updated: <YYYY-MM-DD, refreshed on every write; the newest ranking stamp among this
       project's goal files is the loop `/resume` continues; a missing, unparseable, or
       future-dated stamp never ranks>

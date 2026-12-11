@@ -244,29 +244,103 @@
 		}
 	},
 	"default_agent": "plan",
-	"experimental": {
-		"policies": [
-			{ "action": "provider.use", "resource": "*", "effect": "deny" },
-			{ "action": "provider.use", "resource": "opencode-go", "effect": "allow" },
-			// Disabling `opencode` is required to avoid `opencode` leaking session metadata to their free summary model:
-			// - https://github.com/anomalyco/opencode/issues/10416#issuecomment-3795342973
-			{ "action": "provider.use", "resource": "opencode", "effect": "deny" },
-			// Backstop to the guardrails plugin in case it fails to load. Global hard-deny policies cannot be re-allowed by a project.
-			{ "action": "permission", "resource": "shell:git commit *", "effect": "deny" },
-			{ "action": "permission", "resource": "shell:git push *", "effect": "deny" },
-			{ "action": "permission", "resource": "shell:git add *", "effect": "deny" },
-			{ "action": "permission", "resource": "shell:git update-index *", "effect": "deny" },
-			{ "action": "permission", "resource": "shell:git rm *", "effect": "deny" },
-			{ "action": "permission", "resource": "shell:git mv *", "effect": "deny" },
-			{ "action": "permission", "resource": "shell:git config *", "effect": "deny" },
-			{ "action": "permission", "resource": "edit:.git", "effect": "deny" },
-			{ "action": "permission", "resource": "edit:*/.git", "effect": "deny" },
-			{ "action": "permission", "resource": "edit:.git/*", "effect": "deny" },
-			{ "action": "permission", "resource": "edit:*/.git/*", "effect": "deny" },
-			{ "action": "permission", "resource": "shell:git credential *", "effect": "deny" },
-			{ "action": "permission", "resource": "shell:gh auth *", "effect": "deny" }
-		]
-	},
+	"policies": [
+		{ "action": "provider.use", "resource": "*", "effect": "deny" },
+		{ "action": "provider.use", "resource": "opencode-go", "effect": "allow" },
+		// Disabling `opencode` is required to avoid `opencode` leaking session metadata to their free summary model:
+		// - https://github.com/anomalyco/opencode/issues/10416#issuecomment-3795342973
+		{ "action": "provider.use", "resource": "opencode", "effect": "deny" },
+		// Backstop to the guardrails plugin (`plugins/guardrails/index.ts`) in case it fails to load: the `shell:` statements below mirror its `gitWrite` verb list so the repository-mutation ban survives plugin failure for commands whose verb appears in command-initial text.
+		// Interpreter indirection (`sh -c`, `bash -c`, pipes into shells, `eval`) is caught only by the plugin's pipe rule, so a plugin failure leaves those commands uncovered.
+		// Global hard-deny policies cannot be re-allowed by a project.
+		// `tool.use` is the policy action that hard-denies a permission check; the previous `permission` action form is not recognized and every such statement was dropped at load ("skipped malformed recognized value" in the server log), so this list is also the repair of that silent failure.
+		// Patterns match command-initial text; whether compound commands arrive as per-segment resources or one full string is runtime-dependent (see the guardrails wrapper-rule comment, index.ts:42-44).
+		// Flag-separated forms (`git -C <path> commit`), compound commands whose leading text matches an `allow` lift, and payloads hidden from the command text stay covered by the plugin's unanchored scan only.
+		// Each `allow` here only lifts its own family's `deny` (a policy allow never grants access); the agent's own rules then decide, preserving the plugin's read-only carve-outs.
+		{ "action": "tool.use", "resource": "shell:git commit *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git push *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git add *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git update-index *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git rm *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git mv *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git merge *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git rebase *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git reset *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git checkout *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git switch *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git restore *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git apply *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git cherry-pick *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git revert *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git clean *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git config *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git update-ref *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git symbolic-ref *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git clone *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git init *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git gc *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git pull *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git am *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git prune *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git filter-branch *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git filter-repo *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git replace *", "effect": "deny" },
+		// Covers `git credential`, `git credential-cache`, `git credential-store`, and `git credential <verb>` alike; the plugin's `credential[a-z-]*` verb form reaches the same set, so one wildcard here leaves no gap.
+		{ "action": "tool.use", "resource": "shell:git credential*", "effect": "deny" },
+		// Remote mutations only; `git remote -v` and `git remote show` stay available.
+		{ "action": "tool.use", "resource": "shell:git remote add *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git remote remove *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git remote rename *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git remote set-url *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git remote set-head *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git remote set-branches *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git remote prune *", "effect": "deny" },
+		// History rewriting through the reflog door; plain `git reflog` reads stay available.
+		{ "action": "tool.use", "resource": "shell:git reflog expire *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git reflog delete *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git reflog drop *", "effect": "deny" },
+		// Destructive branch flags (the plugin's `-[fdmMDcC]|--force|...` alternation).
+		// The single-letter flags drop the space before `*` so bundled short forms like `-fd` match too: the plugin's per-flag grammar lets `-fd` through, so the mirror fails closed here.
+		// Bare `git branch <name>` creation stays the plugin's documented accepted gap; the mirror stops at the flag forms, so listing and creation behave exactly as they do today.
+		{ "action": "tool.use", "resource": "shell:git branch -f*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch -d*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch -D*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch -m*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch -M*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch -c*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch -C*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch --force *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch --delete *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch --move *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch --copy *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch --rename-branch *", "effect": "deny" },
+		// No space before `*` so the `--set-upstream-to=<upstream>` form matches too.
+		{ "action": "tool.use", "resource": "shell:git branch --set-upstream-to*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch --unset-upstream *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git branch --edit-description *", "effect": "deny" },
+		// Worktrees are loop mechanics: the supervisor creates and re-enters them through OpenCode's worktree tools (Code Mode), the human removes them.
+		// The shell route is closed for every agent; `list` stays read-only like the plugin's carve-out.
+		{ "action": "tool.use", "resource": "shell:git worktree *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git worktree list *", "effect": "allow" },
+		// Tag reads (`-l`/`--list`) only.
+		// Flag orderings the plugin accepts, such as `git tag <flags> -l`, are denied here because wildcard patterns cannot express its flag-skipping grammar.
+		{ "action": "tool.use", "resource": "shell:git tag *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git tag -l *", "effect": "allow" },
+		{ "action": "tool.use", "resource": "shell:git tag --list *", "effect": "allow" },
+		// Stash reads only, matching the plugin's `stash(?!\s+(?:-\S+\s+)*(?:list|show)\b)`.
+		{ "action": "tool.use", "resource": "shell:git stash *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "shell:git stash list *", "effect": "allow" },
+		{ "action": "tool.use", "resource": "shell:git stash show *", "effect": "allow" },
+		{ "action": "tool.use", "resource": "shell:gh auth *", "effect": "deny" },
+		{ "action": "tool.use", "resource": "edit:.git", "effect": "deny" },
+		{ "action": "tool.use", "resource": "edit:*/.git", "effect": "deny" },
+		{ "action": "tool.use", "resource": "edit:.git/*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "edit:*/.git/*", "effect": "deny" },
+		// The plugin escalates gitconfig edits to a prompt because hooksPath and shell aliases turn allowed verbs into arbitrary shell.
+		// Policies cannot ask, so the backstop fails closed on the home-target forms only, leaving the repository's own tracked copies editable.
+		{ "action": "tool.use", "resource": "edit:~/.gitconfig", "effect": "deny" },
+		{ "action": "tool.use", "resource": "edit:~/.config/git/config", "effect": "deny" }
+	],
 	// This API key is exposed through a Devsy in-memory secret mount (/run/secrets/opencode.key) that
 	// exists only inside a Devsy workspace, provisioned by the 'workspaceUp' alias via
 	// '--secret OPENCODE_KEY,type=mount,target=opencode.key'. OpenCode substitutes '{file:...}' only

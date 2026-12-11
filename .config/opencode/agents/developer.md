@@ -101,6 +101,26 @@ permissions:
     - action: shell
       resource: "git mv *"
       effect: deny
+    # Worktrees are the supervisor's mechanics (OpenCode worktree tools), never worker shell.
+    # Defense in depth: the guardrails plugin and the global policies deny the same commands;
+    # the `list` allow mirrors their read-only carve-out (after a policy allow lifts its own
+    # deny, the agent's own rules decide, so the pair must live here too). Nested `execute`
+    # tool calls enforce these rules the same way, but Code Mode's own `worktree_create` and
+    # `worktree_list` request no permission action, so no rule can bind them: keeping worktree
+    # mechanics supervisor-only is procedural, carried by the briefs, not by permissions.
+    - action: shell
+      resource: "git worktree *"
+      effect: deny
+    - action: shell
+      resource: "git worktree list *"
+      effect: allow
+    # `worktree_remove` checks `edit` with the worktree directory as resource, which a broad
+    # edit allow would pass where a file carries one (the developer's `edit: *` does); this
+    # deny closes that door without touching in-worktree edits, whose resources are
+    # workspace-relative and never match this absolute path.
+    - action: edit
+      resource: "~/.data/opencode/worktree/**"
+      effect: deny
     - action: skill
       resource: "*"
       effect: allow

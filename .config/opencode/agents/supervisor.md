@@ -51,6 +51,23 @@ permissions:
     - action: external_directory
       resource: ~/.config/opencode/skills/*
       effect: allow
+    # Worktrees live under OpenCode's default worktree root (the server data directory's
+    # `worktree/<id6>/`, which `.profile`'s `XDG_DATA_HOME=${HOME}/.data` resolves to
+    # `~/.data/opencode/worktree/` on this machine; `opencode debug paths` confirms the data
+    # root). `worktree_create` and `worktree_list` request no permission action, but
+    # `session_move` is destination-dependent, so pre-allow the boundary to keep a prompt out
+    # of the loop; the rule is inert when no check fires, and worktree removal stays blocked
+    # because `worktree_remove` checks `edit`, which the deny-by-default catch-all still
+    # denies for this path. Trailing `/**` rather than the documented `/*` boundary form
+    # matches the `/tmp/opencode/**` precedent above: the worktree directory also sits two
+    # segments below the boundary (`<id6>/<name>/`), so a segment-aware `*` would fall
+    # through to the ask catch-all; under the documented semantics the two forms are equivalent.
+    # The pattern covers every project's worktrees under the data root because static patterns
+    # cannot be narrowed per repository, mirroring the `/tmp/opencode` accepted trade; only the
+    # ask gate is lifted here, and writes stay denied by the catch-all edit rules.
+    - action: external_directory
+      resource: "~/.data/opencode/worktree/**"
+      effect: allow
     - action: glob
       resource: "*"
       effect: allow
