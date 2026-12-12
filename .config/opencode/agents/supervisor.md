@@ -55,7 +55,7 @@ permissions:
     # `worktree/<id6>/`, which `.profile`'s `XDG_DATA_HOME=${HOME}/.data` resolves to
     # `~/.data/opencode/worktree/` on this machine; `opencode debug paths` confirms the data
     # root). `worktree_create` and `worktree_list` request no permission action, but
-    # `session_move` is destination-dependent, so pre-allow the boundary to keep a prompt out
+    # `session.move` is destination-dependent, so pre-allow the boundary to keep a prompt out
     # of the loop; the rule is inert when no check fires, and worktree removal stays blocked
     # because `worktree_remove` checks `edit`, which the deny-by-default catch-all still
     # denies for this path. Trailing `/**` rather than the documented `/*` boundary form
