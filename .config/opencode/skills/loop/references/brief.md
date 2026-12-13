@@ -36,3 +36,29 @@ Run this checklist on every worker brief, first dispatch and follow-up, before i
 - Forbid `--write` formatters on file types the pinned toolchain's version ignores.
 - When the venue runs through devsy, carry its workspace and wrapper-output facts from the `devsy` skill; any check that parses wrapper output is endorsed against captured transcript evidence, never a prose rendering.
 - Instrumented timing re-runs are pre-approved or pre-declined in the brief; default to declining them.
+
+### Role capability pins
+
+These pins replace the old "you may or may not have shell" hedge style; brief every worker against its row.
+
+| role | pins |
+| --- | --- |
+| `architect` | read/glob/grep, Code Mode `execute`, `skill`, `subagent: explore`; no shell; no writes (design text travels in its return) |
+| `security` | same tools; shell only `git diff`, `git status`; no writes |
+| `test-design` | same tools; shell only `git diff`, `git status`, `sha256sum`, `cmp`, `diff`; no writes |
+| `documentation` | identical to `test-design` |
+| `quality-assurance` | Code Mode `execute`, `skill`, `subagent: explore`; broad shell minus git writes (`git commit/push/add/rm/mv` and `git worktree` denied; `git worktree list *` allowed); scratch writes under `/tmp/opencode` |
+| `developer` | same broad-minus-git-writes shell; project and scratch writes; `~/.data/opencode/progress/*` edit-denied |
+| `supervisor` | verification-and-mechanics only; sole holder of `question`; shell limited to the eight allowlisted forms; `edit` only to `~/.data/opencode/progress/*`; write denied under `/tmp/opencode`, so workers materialize scratch artifacts and the supervisor digest-verifies them |
+
+Note: backlog row 22's parenthetical ("security, test-design, documentation: file/read tools only, no shell") is dated evidence and contradicts the live agent files, which grant those roles narrow shell; correctness outranks matching the row's example values, and the row's content stays untouched.
+
+## Outward-facing commands
+
+An outward-facing or irreversible action is any act whose effect leaves the loop's worktree, scratch, and progress boundaries: publish, send, push, any external write or deletion (for example `gh issue create`), however it is attempted: shell, Code Mode (`execute`, including `fetch` and any external-effect tool call), or a delegated subagent call (`explore` holds its own web permissions).
+
+- Standing stop line: every worker brief, outward-carrying or not, carries one fixed line beside the standing `FRICTION:` clause: if the task surfaces a need whose effect would leave the loop's boundaries (publish, send, push, any external write or deletion), stop and report it to the supervisor instead of acting.
+- An outward-carrying brief names such an act only when it restates verbatim the goal file's External actions entry whose gate shows the human's confirmation (the same restatement rule as every referenced prior list under Ground truth).
+- Beside that verbatim restatement the brief instructs the worker to execute exactly the quoted entry form and never a variant, the variant ban kept as its own sentence so it survives skimming.
+- The entry and its restatements never contain credential values: a command references secrets by source (environment variable, keyring, secret manager), and a human answer containing a credential is recorded with the value redacted and the source named.
+- Never attempt a denied action on a worker's behalf: a brief never names an act outside the worker's role capability pins, and a worker that hits an unconfirmed or unpinned need reports it to the supervisor and stops instead of improvising.

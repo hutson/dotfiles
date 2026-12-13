@@ -116,6 +116,28 @@ Plan-mode guard).
     from this record instead of losing or re-deriving it, so a restart-dropped round
     costs one re-ask instead of a lost round trip.
 
+    ## External actions
+    Optional and transient: one entry per outward-facing or irreversible action
+    under way, written before its confirmation question is dispatched and cleared
+    when its outcome is final. The supervisor alone writes, advances, and clears
+    entries; workers never edit this section. An entry whose gate shows the human's
+    recorded confirmation is the only authority a worker brief may carry such an
+    action under (see the skill's Outward-facing actions gate). Entries and their
+    restatements never contain credential values: a command references secrets by
+    source (environment variable, keyring, secret manager), and a human answer
+    containing a credential is recorded with the value redacted and the source
+    named. A goal file that predates this section simply has no entries.
+
+    - Action: <the exact proposed act, naming its route: shell command form (for
+      example `gh issue create ...`), Code Mode call, or delegated subagent call>
+    - Effect: <what changes outside the loop's worktree, scratch, and progress
+      boundaries>
+    - Gate: <proposed | confirmed | declined | executed>
+    - Confirmation: <the recorded human answer and its question-round reference,
+      or `none` while proposed>
+    - Outcome: <who performed it and what happened; the supervisor folds the
+      outcome into `## Status` at the terminal state>
+
     ## Timeline
     Append-only stage clock; one line per `State:` change and one `end` line per exit; a
     prior line is never edited. The stamp is the verbatim output of exactly
