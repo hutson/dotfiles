@@ -45,7 +45,7 @@ discover_projects() {
 
 print_header() {
 	local header="${1}"
-	printf '\n==================== %s ====================\n' "${header}"
+	printf '\n== %s ==\n' "${header}"
 }
 
 # Returns the portion of a file that is expected to be identical across projects.
@@ -309,7 +309,7 @@ validate_reference() {
 }
 
 main() {
-	echo "==================== DEVELOPER TOOLING DRIFT REPORT ===================="
+	echo "== DEVELOPER TOOLING DRIFT REPORT =="
 	echo "Workspace: ${workspace_dir}"
 
 	discover_projects

@@ -19,7 +19,7 @@ fi
 
 project_name="$(basename "$(pwd)")"
 
-echo "==================== DEPLOYING ${project_name^^} ===================="
+echo "== DEPLOYING ${project_name^^} =="
 echo "Starting dotfiles deployment..."
 echo
 
@@ -75,4 +75,4 @@ ln -s -T -f "$(pwd)/.config/opencode/skills" "${XDG_CONFIG_HOME}/opencode/skills
 ln -s -T -f "$(pwd)/.config/opencode/plugins" "${XDG_CONFIG_HOME}/opencode/plugins"
 
 echo
-echo "==================== DEPLOYMENT COMPLETE =============="
+echo "== DEPLOYMENT COMPLETE =="

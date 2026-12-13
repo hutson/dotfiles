@@ -95,7 +95,7 @@ PS4='[DEBUGLEVEL:${SHLVL} SUBSHELL:${BASH_SUBSHELL} LINE:${LINENO} DIFF:$(us=$((
 project_name="$(basename "$(pwd)")"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-echo "==================== TESTING ${project_name^^} ===================="
+echo "== TESTING ${project_name^^} =="
 echo "Starting comprehensive code quality checks..."
 echo
 
@@ -103,7 +103,7 @@ echo
 # order devcontainer, bash, security, then language stacks. Each section has
 # this shape, and the command comes from the stack skill, never from memory:
 #
-#   echo "==================== <GATE NAME> ======================="
+#   echo "== <GATE NAME> =="
 #   echo "Running <tool> to <purpose>..."
 #   <the gate command from the stack skill's Verify section>
 #   echo "'<tool>' passed"
@@ -114,6 +114,6 @@ echo
 # bash "${script_dir}/build.sh"
 # echo
 
-echo "==================== ALL CHECKS PASSED ==============="
+echo "== ALL CHECKS PASSED =="
 echo "Code formatting, linting, and tests completed successfully"
 ```
