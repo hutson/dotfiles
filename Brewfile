@@ -50,6 +50,7 @@ brew "biome" # Linter, formatter, and LSP server for TypeScript, JavaScript, and
 
 # Security Scanners
 brew "gitleaks" # Secret scanner with embedded rules.
+brew "checkov" # Security scanner for container files and CI pipeline definitions.
 
 # Test Runners
 brew "bats-core" # Test runner for Bash scripts, providing the `bats` command.

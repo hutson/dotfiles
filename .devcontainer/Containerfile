@@ -17,6 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 		git \
 		shfmt \
 		shellcheck \
+		unzip \
 		&& rm -rf /var/lib/apt/lists/*
 
 # NOTE: Put everything specific to this repository within the `---` block.
@@ -49,6 +50,19 @@ RUN curl --fail --silent --show-error --location "https://github.com/gitleaks/gi
 		&& tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks \
 		&& mv /tmp/gitleaks /usr/local/bin/gitleaks \
 		&& rm /tmp/gitleaks.tar.gz
+
+RUN curl --fail --silent --show-error --location "https://github.com/bridgecrewio/checkov/releases/download/3.4.3/checkov_linux_X86_64.zip" \
+		-o /tmp/checkov.zip \
+		&& echo "f4f183b7fa57351f62400321f72bf6e24958670909d389f0f1973faa784a0135	/tmp/checkov.zip" | sha256sum --check --strict \
+		&& unzip -j /tmp/checkov.zip dist/checkov -d /usr/local/bin \
+		&& chmod +x /usr/local/bin/checkov \
+		&& rm /tmp/checkov.zip
+
+# Set CKV_SKIP_PACKAGE_UPDATE_CHECK so the `checkov` update banner does not make a network query to `pypi.org` so this tool, and our test script, run fully offline. Set CKV_PARSE_ERROR_FAIL to turn recorded parse errors into exit 1, so a malformed file fails instead of being silently ignored.
+# TODO: Should be integrated into existing CLI options to avoid drift by having tool configuration spread out. Would also just be nice to not make network queries, but rely on the user's package/system manager to handle updates.
+#				- https://github.com/bridgecrewio/checkov/pull/5989
+ENV CKV_SKIP_PACKAGE_UPDATE_CHECK=true \
+		CKV_PARSE_ERROR_FAIL=true
 
 WORKDIR /workspace
 

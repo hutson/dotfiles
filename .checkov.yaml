@@ -1,0 +1,3 @@
+# Run scans offline and print only failed checks, so our tests stays deterministic and  output contains nothing but actionable findings.
+skip-download: true
+quiet: true
