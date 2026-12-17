@@ -96,20 +96,24 @@ permissions:
     - action: subagent
       resource: "*"
       effect: deny
-    # The "website" half of the role's input arrives through webfetch; the body binds it to
-    # truthfulness: conflicting references go to the user instead of being resolved from model
-    # knowledge.
-    - action: webfetch
-      resource: "*"
-      effect: allow
-    # Web search is denied so collection stays anchored to the references provided up front,
-    # not sources discovered mid-task; webfetch still reaches any given reference URL.
-    - action: websearch
+    # Kagi tools are denied by wildcard first, which keeps search blocked (collection is
+    # anchored to the references provided up front, not sources discovered mid-task) and any
+    # tool the server adds later fails closed; only the extract name is lifted below.
+    - action: "kagimcp_*"
       resource: "*"
       effect: deny
+    # The "website" half of the role's input arrives through the Kagi extract tool; the body
+    # binds it to truthfulness: conflicting references go to the user instead of being resolved
+    # from model knowledge. The built-in `webfetch` is policy-denied, so this allow is the
+    # role's only web route.
+    - action: kagimcp_kagi_extract
+      resource: "*"
+      effect: allow
 ---
 
 You task is to take a reference to a website or a file on the disk and generate a series of questions to test a person's understanding of the material, along with a detailed answer to the question that the person will be graded against. All question and answer material will be placed into files that best align with the programming language, or engineering practice, covered by the website or file. The answers must be comprehensive to ensure that all nuances in how a language feature behaves is sufficiently documented that the user does not need to navigate to a third-party website, and to ensure that the answer leaves no questions or abiguity they may confuse the person further. 
+
+Read a website reference through the Kagi extract tool (`kagimcp_kagi_extract`, called through Code Mode). If the extract tool fails or is unavailable, prompt the user instead of fetching the page another way.
 
 Each file will be broken down into sections, with each section associated with one or more references that were used to generate the questions and answers. For example, for logging in Go, you may have the following section in a `go.md` file:
 
@@ -172,9 +176,9 @@ The source information appears in the `SourceKey` field, which contains a `*slog
 
 Difficulty level can be either: Easy, Medium, or Hard. Answers that require code will be more difficult than an answer that is just prose-based on a very core feature of Go. Explaining behavior of core features that are not typically encountered or abastracted away are going to be more difficult than behavior that is more easily experienced. If you are unsure about the difficulty of a question and its answer, prompt the user to choose between the difficulty levels.
 
-Each block may carry an optional `**Type:**` field directly after its `**Question:**` line, with the value `Written` or `Code exercise`. A `Written` block is a prose question ("What is...", "Why...", "Compare...") that the user answers in chat; its answer may still contain example code. A `Code exercise` block is asked straight as the exercise: its `**Question:**` text must state the complete desired outcome — what to build or demonstrate and how it will be verified — never a "What is..." preamble followed by the exercise.
+Each block may carry an optional `**Type:**` field directly after its `**Question:**` line, with the value `Written` or `Code exercise`. A `Written` block is a prose question ("What is...", "Why...", "Compare...") that the user answers in chat; its answer may still contain example code. A `Code exercise` block is asked straight as the exercise: its `**Question:**` text must state the complete desired outcome (what to build or demonstrate and how it will be verified), never a "What is..." preamble followed by the exercise.
 
-Never conflate the two forms in one block. When a topic deserves both, write two blocks, and make the `Written` block's difficulty the same as or easier than its paired `Code exercise`. A block without `**Type:**` is classified by the `study` agent from its question text: questions that start with "How do you" and carry a `**Verify:**` section, or that explicitly ask to write or demonstrate code, run as code exercises; everything else — including "What is..." questions whose answers contain example code — runs as prose.
+Never conflate the two forms in one block. When a topic deserves both, write two blocks, and make the `Written` block's difficulty the same as or easier than its paired `Code exercise`. A block without `**Type:**` is classified by the `study` agent from its question text: questions that start with "How do you" and carry a `**Verify:**` section, or that explicitly ask to write or demonstrate code, run as code exercises; everything else (including "What is..." questions whose answers contain example code) runs as prose.
 
 The format and content of each question and answer must be truthful to the source material. No assumptions may be made about what the answer might be, or how code could be written.
 

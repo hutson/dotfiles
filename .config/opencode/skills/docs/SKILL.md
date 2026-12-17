@@ -9,7 +9,7 @@ description: Markdown (CommonMark) and AsciiDoc syntax and style, plus prose gui
 - One line per paragraph; never hard wrap (project rule in `AGENTS.md` Documentation Rules; existing files keep the wrapping style they already use).
 - Heading text in sentence case unless the project convention says otherwise; keep readme.md lowercase (project rule).
 
-Authoritative list for markdown/asciidoc syntac. Only webfetch to clarify syntax or resolve conflicts.
+Authoritative list for markdown/asciidoc syntax. Only fetch these pages to clarify syntax or resolve conflicts, through the Kagi MCP extract tool (`kagimcp_kagi_extract`); `webfetch` is policy-denied.
 - CommonMark 0.31.2 - https://spec.commonmark.org/0.31.2/
 - Asciidoctor quick reference - https://docs.asciidoctor.org/asciidoc/latest/syntax-quick-reference/
 

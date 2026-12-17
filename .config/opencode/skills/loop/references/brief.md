@@ -55,7 +55,7 @@ Note: backlog row 22's parenthetical ("security, test-design, documentation: fil
 
 ## Outward-facing commands
 
-An outward-facing or irreversible action is any act whose effect leaves the loop's worktree, scratch, and progress boundaries: publish, send, push, any external write or deletion (for example `gh issue create`), however it is attempted: shell, Code Mode (`execute`, including `fetch` and any external-effect tool call), or a delegated subagent call (`explore` holds its own web permissions).
+An outward-facing or irreversible action is any act whose effect leaves the loop's worktree, scratch, and progress boundaries: publish, send, push, any external write or deletion (for example `gh issue create`), however it is attempted: shell, Code Mode (`execute`, including `fetch`, the Kagi MCP catalog calls `kagimcp_kagi_search_fetch` and `kagimcp_kagi_extract` under the `kagimcp` namespace, and any external-effect tool call), or a delegated subagent call (`explore` holds its own web permissions).
 
 - Standing stop line: every worker brief, outward-carrying or not, carries one fixed line beside the standing `FRICTION:` clause: if the task surfaces a need whose effect would leave the loop's boundaries (publish, send, push, any external write or deletion), stop and report it to the supervisor instead of acting.
 - An outward-carrying brief names such an act only when it restates verbatim the goal file's External actions entry whose gate shows the human's confirmation (the same restatement rule as every referenced prior list under Ground truth).

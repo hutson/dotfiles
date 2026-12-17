@@ -250,6 +250,24 @@
 		// Disabling `opencode` is required to avoid `opencode` leaking session metadata to their free summary model:
 		// - https://github.com/anomalyco/opencode/issues/10416#issuecomment-3795342973
 		{ "action": "provider.use", "resource": "opencode", "effect": "deny" },
+		// Kagi MCP lockdown: kagimcp (see mcp below) is the only fetch and search route.
+		// Deny every websearch provider first; when all are denied the built-in websearch tool is
+		// no longer offered (needs OpenCode >= 2.2.6; both pinned installs satisfy it).
+		{ "action": "websearch.use", "resource": "*", "effect": "deny" },
+		// The built-in webfetch asserts webfetch:<url> per request and per redirect hop, and Code
+		// Mode's fetch asserts the same action, so this one deny closes both built-in routes.
+		{ "action": "tool.use", "resource": "webfetch:*", "effect": "deny" },
+		// mcp.use deny-all-first: a denied server is removed however it was configured, which is
+		// what stops a project-level opencode.json from spawning arbitrary MCP commands at load.
+		{ "action": "mcp.use", "resource": "*", "effect": "deny" },
+		{ "action": "mcp.use", "resource": "kagimcp", "effect": "allow" },
+		// Tool allowlist, deny before allow because the last matching statement wins: any tool the
+		// server adds or renames later matches the wildcard deny and fails closed, while only the
+		// two reviewed names are lifted. After the lift the agent's own rules still decide, so the
+		// catch-all-deny loop workers remain denied exactly as before.
+		{ "action": "tool.use", "resource": "kagimcp_*", "effect": "deny" },
+		{ "action": "tool.use", "resource": "kagimcp_kagi_search_fetch:*", "effect": "allow" },
+		{ "action": "tool.use", "resource": "kagimcp_kagi_extract:*", "effect": "allow" },
 		// Backstop to the guardrails plugin (`plugins/guardrails/index.ts`) in case it fails to load: the `shell:` statements below mirror its `gitWrite` verb list so the repository-mutation ban survives plugin failure for commands whose verb appears in command-initial text.
 		// Interpreter indirection (`sh -c`, `bash -c`, pipes into shells, `eval`) is caught only by the plugin's pipe rule, so a plugin failure leaves those commands uncovered.
 		// Global hard-deny policies cannot be re-allowed by a project.
@@ -355,6 +373,25 @@
 			}
 		}
 	},
+	// The official Kagi MCP server, hosted by Kagi, is the sanctioned fetch and search route.
+	// Remote transport keeps tool execution off this machine (nothing installs, no code runs at
+	// spawn).
+	"mcp": {
+		"servers": {
+			"kagimcp": {
+				"type": "remote",
+				"url": "https://mcp.kagi.com/mcp",
+				"oauth": { "client_id": "393794653092071821" },
+				"headers": {
+					"Authorization": "Bearer {file:/run/secrets/kagi.key}"
+				},
+				"codemode": true
+			}
+		}
+	},
+	// Removes the built-in websearch tool outright. The websearch.use deny in `policies`
+	// ensures a project config can't re-enable websearch.
+	"websearch": false,
 	"formatter": true,
 	"model": "opencode-go/mimo-v2.6-flash",
 	"update": "disable"

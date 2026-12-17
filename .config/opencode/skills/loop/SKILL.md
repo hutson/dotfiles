@@ -117,7 +117,7 @@ The loop improves itself from observed friction, and a clean loop pays almost no
 
 ## Outward-facing actions
 
-An outward-facing or irreversible action is any act whose effect leaves the loop's worktree, scratch, and progress boundaries: publishing, sending, pushing, creating or changing anything on an external system (for example `gh issue create`), or deleting anything outside scratch. The gate covers every route: shell, Code Mode (`execute`, including `fetch` and any external-effect tool call), and delegated subagent calls (`explore` holds its own web permissions); an effect leaving the loop's boundaries is outward however it is attempted.
+An outward-facing or irreversible action is any act whose effect leaves the loop's worktree, scratch, and progress boundaries: publishing, sending, pushing, creating or changing anything on an external system (for example `gh issue create`), or deleting anything outside scratch. The gate covers every route: shell, Code Mode (`execute`, including `fetch`, the Kagi MCP catalog calls `kagimcp_kagi_search_fetch` and `kagimcp_kagi_extract` under the `kagimcp` namespace, and any external-effect tool call), and delegated subagent calls (`explore` holds its own web permissions); an effect leaving the loop's boundaries is outward however it is attempted.
 
 No entry and no restatement of it ever contains credential values: a command references secrets by source (environment variable, keyring, secret manager), never by value, and a human answer containing a credential is recorded with the value redacted and the source named, matching the posture that keeps environment dumps out of loop context.
 

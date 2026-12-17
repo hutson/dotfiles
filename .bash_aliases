@@ -62,10 +62,10 @@ alias backupMyDVD='dvdbackup --mirror --input /dev/dvd --output ~/Videos/ --prog
 alias agent='opencode run'
 
 # Provision Dev Container workspace from `.devcontainer/` configuration file in the current working directory.
-# The `--secret` flag mounts the Devsy-managed OpenCode API key into the workspace as an in-memory file, which `opencode.jsonc` references via `{file:...}`, keeping the plaintext key off the container filesystem.
+# The `--secret` flag mounts the Devsy-managed OpenCode and Kagi API keys into the workspace as in-memory files, which `opencode.jsonc` references via `{file:...}`, keeping the plaintext keys off the container filesystem.
 # The `--dotfiles` flag installs from this repository at a pinned reference and must be updated on upstream code changes.
 # Debug a failed setup: re-run `workspaceUp` with `--log-level=debug`, then inspect `devsy workspace logs dotfiles --source setup --run latest`.
-alias workspaceUp='devsy workspace build . --verbose && devsy workspace up . --verbose --dotfiles https://codeberg.org/hutson/dotfiles.git@sha256:acac771ce9fe5365a08cb5a300231b3d2a09ae65 --secret OPENCODE_KEY,type=mount,target=opencode.key'
+alias workspaceUp='devsy workspace build . --verbose && devsy workspace up . --verbose --dotfiles https://codeberg.org/hutson/dotfiles.git@sha256:acac771ce9fe5365a08cb5a300231b3d2a09ae65 --secret OPENCODE_KEY,type=mount,target=opencode.key --secret KAGI_KEY,type=mount,target=kagi.key'
 
 # Shutdown and delete the Dev Container workspace for the current working directory.
 alias workspaceDown='devsy workspace stop . --verbose && devsy workspace delete . --verbose'
